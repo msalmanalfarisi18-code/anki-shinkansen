@@ -1,0 +1,111 @@
+{
+  "collections": [
+    {
+      "name": "users",
+      "documents": [
+        {
+          "id": "{userId}",
+          "fields": [
+            { "name": "uid", "type": "string" },
+            { "name": "email", "type": "string" },
+            { "name": "displayName", "type": "string" },
+            { "name": "createdAt", "type": "timestamp" }
+          ],
+          "rules": {
+            "read": "request.auth != null && request.auth.uid == userId",
+            "write": "request.auth != null && request.auth.uid == userId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "decks",
+      "documents": [
+        {
+          "id": "{deckId}",
+          "fields": [
+            { "name": "userId", "type": "string" },
+            { "name": "name", "type": "string" },
+            { "name": "description", "type": "string" },
+            { "name": "createdAt", "type": "string" },
+            { "name": "deckType", "type": "string" },
+            { "name": "group", "type": "string" }
+          ],
+          "rules": {
+            "read": "request.auth != null && resource.data.userId == request.auth.uid",
+            "write": "request.auth != null && request.resource.data.userId == request.auth.uid"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cards",
+      "documents": [
+        {
+          "id": "{cardId}",
+          "fields": [
+            { "name": "userId", "type": "string" },
+            { "name": "deckId", "type": "string" },
+            { "name": "word", "type": "string" },
+            { "name": "reading", "type": "string" },
+            { "name": "definitionEn", "type": "string" },
+            { "name": "definitionId", "type": "string" },
+            { "name": "breakdownEn", "type": "string" },
+            { "name": "breakdownId", "type": "string" },
+            { "name": "state", "type": "string" },
+            { "name": "interval", "type": "number" },
+            { "name": "easeFactor", "type": "number" },
+            { "name": "dueDate", "type": "string" },
+            { "name": "lapses", "type": "number" },
+            { "name": "reviewsCount", "type": "number" },
+            { "name": "lastReviewedAt", "type": "string" },
+            { "name": "difficulty", "type": "number" },
+            { "name": "stability", "type": "number" },
+            { "name": "learningStepIndex", "type": "number" }
+          ],
+          "rules": {
+            "read": "request.auth != null && resource.data.userId == request.auth.uid",
+            "write": "request.auth != null && request.resource.data.userId == request.auth.uid"
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "documents": [
+        {
+          "id": "{userId}",
+          "fields": [
+            { "name": "userId", "type": "string" }
+          ],
+          "rules": {
+            "read": "request.auth != null && request.auth.uid == userId",
+            "write": "request.auth != null && request.auth.uid == userId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "history",
+      "documents": [
+        {
+          "id": "{historyId}",
+          "fields": [
+            { "name": "userId", "type": "string" },
+            { "name": "cardId", "type": "string" },
+            { "name": "rating", "type": "string" },
+            { "name": "reviewedAt", "type": "string" },
+            { "name": "intervalBefore", "type": "number" },
+            { "name": "intervalAfter", "type": "number" },
+            { "name": "stateBefore", "type": "string" },
+            { "name": "stateAfter", "type": "string" }
+          ],
+          "rules": {
+            "read": "request.auth != null && resource.data.userId == request.auth.uid",
+            "write": "request.auth != null && request.resource.data.userId == request.auth.uid"
+          }
+        }
+      ]
+    }
+  ]
+}
