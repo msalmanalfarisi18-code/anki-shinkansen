@@ -9,7 +9,7 @@
   },
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|sql-wasm\\.wasm|pdf\\.worker\\.min\\.mjs|sw\\.js|workbox-|manifest\\.webmanifest).*)",
+      "source": "/((?!api/|assets/|.*\\.(?:wasm|mjs|js|css|png|jpg|jpeg|svg|ico|webp|woff2?|ttf|webmanifest|json|txt)$).*)",
       "destination": "/index.html"
     }
   ]
