@@ -14,6 +14,7 @@ import {
 import { ankiDb } from './db/database';
 import { useAnkiSync } from './hooks/useAnkiSync';
 import AuthScreen from './components/AuthScreen';
+import InstallAppModal from './components/pwa/InstallAppModal';
 import SyncStatusBadge from './components/sync/SyncStatusBadge';
 import DeckListView from './features/decks/DeckListView';
 import AnkiReviewer, { type FilteredStudyConfig } from './features/review/AnkiReviewer';
@@ -50,33 +51,69 @@ export default function App() {
   const [studyingDeckId, setStudyingDeckId] = useState<string | null>(null);
   const [filteredStudy, setFilteredStudy] = useState<FilteredStudyConfig | null>(null);
   const [showAuthOverlay, setShowAuthOverlay] = useState(false);
-  const [installPromptEvent, setInstallPromptEvent] = useState<any>(null);
+  const [showInstallModal, setShowInstallModal] = useState(false);
+  const [installPromptEvent, setInstallPromptEvent] = useState<any>(() =>
+    typeof window !== 'undefined' ? (window as any).__deferredInstallPrompt || null : null
+  );
+  const [isStandalone, setIsStandalone] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true
+    );
+  });
 
   useEffect(() => {
+    const syncPrompt = () => {
+      if ((window as any).__deferredInstallPrompt) {
+        setInstallPromptEvent((window as any).__deferredInstallPrompt);
+      }
+    };
     const onBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
+      (window as any).__deferredInstallPrompt = e;
       setInstallPromptEvent(e);
     };
     const onAppInstalled = () => {
+      (window as any).__deferredInstallPrompt = null;
       setInstallPromptEvent(null);
+      setIsStandalone(true);
+      setShowInstallModal(false);
     };
+    const mq = window.matchMedia?.('(display-mode: standalone)');
+    const onModeChange = (e: MediaQueryListEvent) => setIsStandalone(e.matches);
+
+    syncPrompt();
+    window.addEventListener('pwa-install-ready', syncPrompt);
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     window.addEventListener('appinstalled', onAppInstalled);
+    mq?.addEventListener?.('change', onModeChange);
     return () => {
+      window.removeEventListener('pwa-install-ready', syncPrompt);
       window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
       window.removeEventListener('appinstalled', onAppInstalled);
+      mq?.removeEventListener?.('change', onModeChange);
     };
   }, []);
 
-  const handleInstallApp = async () => {
+  const handleTriggerNativeInstall = async () => {
     if (!installPromptEvent) return;
     await installPromptEvent.prompt();
     try {
       const choice = await installPromptEvent.userChoice;
       if (choice?.outcome === 'accepted') {
+        (window as any).__deferredInstallPrompt = null;
         setInstallPromptEvent(null);
       }
     } catch {}
+  };
+
+  const handleInstallClick = () => {
+    if (installPromptEvent) {
+      handleTriggerNativeInstall();
+    } else {
+      setShowInstallModal(true);
+    }
   };
 
   const decks = useLiveQuery(() => ankiDb.decks.toArray(), [], []);
@@ -164,14 +201,14 @@ export default function App() {
 
           {/* Right Controls */}
           <div className="flex items-center space-x-2 shrink-0">
-            {installPromptEvent && (
+            {!isStandalone && (
               <button
-                onClick={handleInstallApp}
+                onClick={handleInstallClick}
                 className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition shadow"
                 title="Install Anki Shinkansen sebagai aplikasi di perangkat ini"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Install App</span>
+                <span>Install</span>
               </button>
             )}
             <SyncStatusBadge
@@ -289,6 +326,14 @@ export default function App() {
           />
         )}
       </main>
+
+      {showInstallModal && (
+        <InstallAppModal
+          deferredPrompt={installPromptEvent}
+          onTriggerNativeInstall={handleTriggerNativeInstall}
+          onClose={() => setShowInstallModal(false)}
+        />
+      )}
     </div>
   );
 }

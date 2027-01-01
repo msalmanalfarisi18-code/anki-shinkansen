@@ -7,10 +7,9 @@ import 'katex/dist/katex.min.css';
 import { registerSW } from 'virtual:pwa-register';
 
 const updateSW = registerSW({
+  immediate: true,
   onNeedRefresh() {
-    if (confirm('Versi baru aplikasi tersedia. Muat ulang untuk memperbarui?')) {
-      updateSW(true);
-    }
+    updateSW(true);
   },
   onOfflineReady() {
     console.log('Aplikasi siap digunakan offline!');

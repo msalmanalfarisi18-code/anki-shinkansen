@@ -15,9 +15,13 @@ export default defineConfig(() => {
           enabled: false
         },
         manifest: {
+          id: '/',
           name: 'Anki Shinkansen',
           short_name: 'AnkiShinkansen',
           description: 'Universal Anki-grade spaced repetition & Doc2Anki flashcard studio',
+          start_url: '/',
+          scope: '/',
+          orientation: 'any',
           theme_color: '#09090b',
           background_color: '#09090b',
           display: 'standalone',
@@ -50,7 +54,11 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
+          navigateFallbackDenylist: [/^\/api\//],
+          globPatterns: ['**/*.{js,css,html,ico,svg}'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
