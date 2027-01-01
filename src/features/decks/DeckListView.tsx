@@ -429,14 +429,14 @@ export default function DeckListView({
 
       {/* Hierarchical Deck Table */}
       <div className="bg-zinc-950 border border-zinc-900 rounded-2xl overflow-hidden shadow-xl">
-        <div className="grid grid-cols-[1fr_auto_auto] gap-3 px-5 py-3 border-b border-zinc-900 text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+        <div className="grid grid-cols-[1fr_auto_auto] gap-6 px-5 py-3 border-b border-zinc-900 text-[11px] font-mono uppercase tracking-wider text-zinc-500">
           <span>Deck</span>
           <div className="flex items-center space-x-4 text-right min-w-[132px] justify-end">
             <span className="text-blue-400 w-9">New</span>
             <span className="text-rose-400 w-9">Lrn</span>
             <span className="text-emerald-400 w-9">Due</span>
           </div>
-          <span className="w-[210px] text-right hidden sm:block">Aksi</span>
+          <span className="w-[232px] text-right hidden sm:block">Aksi</span>
         </div>
 
         {activeDecks.length === 0 ? (
@@ -460,7 +460,7 @@ export default function DeckListView({
                 return (
                   <div
                     key={deck.id}
-                    className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-3 px-5 py-3.5 items-center hover:bg-zinc-900/40 transition"
+                    className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-6 px-5 py-3.5 items-center hover:bg-zinc-900/40 transition"
                   >
                     <div className="flex items-center space-x-2 min-w-0" style={{ paddingLeft: `${depth * 20}px` }}>
                       {hasChildren ? (
@@ -504,7 +504,7 @@ export default function DeckListView({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-end space-x-1 w-full sm:w-[210px]">
+                    <div className="flex items-center justify-end space-x-1 w-full sm:w-[232px]">
                       <button
                         onClick={() => onStartStudy(deck.id)}
                         className={`inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${

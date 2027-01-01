@@ -18,21 +18,33 @@ export default defineConfig(() => {
           name: 'Anki Shinkansen',
           short_name: 'AnkiShinkansen',
           description: 'Universal Anki-grade spaced repetition & Doc2Anki flashcard studio',
-          theme_color: '#000000',
-          background_color: '#000000',
+          theme_color: '#09090b',
+          background_color: '#09090b',
           display: 'standalone',
           icons: [
             {
               src: '/icon-192.png',
               sizes: '192x192',
               type: 'image/png',
-              purpose: 'any maskable'
+              purpose: 'any'
+            },
+            {
+              src: '/icon-192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'maskable'
             },
             {
               src: '/icon-512.png',
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'any maskable'
+              purpose: 'any'
+            },
+            {
+              src: '/icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable'
             }
           ]
         },

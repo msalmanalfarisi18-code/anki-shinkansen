@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BarChart2,
+  Download,
   FilePlus2,
   Layers,
   Loader2,
@@ -49,6 +50,34 @@ export default function App() {
   const [studyingDeckId, setStudyingDeckId] = useState<string | null>(null);
   const [filteredStudy, setFilteredStudy] = useState<FilteredStudyConfig | null>(null);
   const [showAuthOverlay, setShowAuthOverlay] = useState(false);
+  const [installPromptEvent, setInstallPromptEvent] = useState<any>(null);
+
+  useEffect(() => {
+    const onBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPromptEvent(e);
+    };
+    const onAppInstalled = () => {
+      setInstallPromptEvent(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPromptEvent) return;
+    await installPromptEvent.prompt();
+    try {
+      const choice = await installPromptEvent.userChoice;
+      if (choice?.outcome === 'accepted') {
+        setInstallPromptEvent(null);
+      }
+    } catch {}
+  };
 
   const decks = useLiveQuery(() => ankiDb.decks.toArray(), [], []);
   const cards = useLiveQuery(() => ankiDb.cards.toArray(), [], []);
@@ -135,6 +164,16 @@ export default function App() {
 
           {/* Right Controls */}
           <div className="flex items-center space-x-2 shrink-0">
+            {installPromptEvent && (
+              <button
+                onClick={handleInstallApp}
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition shadow"
+                title="Install Anki Shinkansen sebagai aplikasi di perangkat ini"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Install App</span>
+              </button>
+            )}
             <SyncStatusBadge
               isGuest={isGuest}
               syncState={syncState}
